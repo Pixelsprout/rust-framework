@@ -48,7 +48,12 @@ impl Application {
         self.run_with(program, arguments.collect())
     }
 
-    fn run_with(self, program: OsString, arguments: Vec<OsString>) -> ExitCode {
+    /// Run the console command in `arguments`, as [`run`](Self::run) does with the process's
+    /// command line. `program` is the name that help and usage text show.
+    ///
+    /// Use this when `std::env::args` is empty, such as in a static library whose `main` isn't
+    /// Rust's on musl. There, pass the `argv` that `main` received.
+    pub fn run_with(self, program: OsString, arguments: Vec<OsString>) -> ExitCode {
         // Fail before exporting `.env`, which is only safe before any runtime thread starts...
         if tokio::runtime::Handle::try_current().is_ok() {
             Console::terminal().error(
