@@ -941,6 +941,22 @@ impl ApplicationBuilder {
         }
     }
 
+    /// Build the application and run the console command in `arguments`, as
+    /// [`Application::run_with`] does.
+    ///
+    /// When the application can't be built, `run_with` prints the [`StartupError`], and the
+    /// process exits with status `1`.
+    #[must_use = "return the exit code from `main`, or the process exits with status 0 when startup fails"]
+    pub fn run_with(self, program: std::ffi::OsString, arguments: Vec<std::ffi::OsString>) -> ExitCode {
+        match self.try_create() {
+            Ok(application) => application.run_with(program, arguments),
+            Err(error) => {
+                crate::console::Console::terminal().error(error.to_string());
+                ExitCode::FAILURE
+            }
+        }
+    }
+
     /// Build the application, panicking if it can't start.
     ///
     /// Use this in tests and anywhere else a startup failure may panic. A binary's `main` uses
